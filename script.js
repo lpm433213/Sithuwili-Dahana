@@ -533,6 +533,9 @@ adminWorkspace.addEventListener("click", async event => {
     const loadButton = event.target.closest("#load-chapters-button");
     const addButton = event.target.closest("#add-chapter-button");
     const saveButton = event.target.closest("#save-chapter-button");
+    const deleteChapterButton = event.target.closest(".delete-chapter-button");
+    const editChapterButton = event.target.closest(".edit-chapter-button");
+    const updateChapterButton = event.target.closest("#update-chapter-button");
 
     if (loadButton) {
         const novelId = document.getElementById("chapter-novel-select").value;
@@ -557,11 +560,99 @@ adminWorkspace.addEventListener("click", async event => {
                 <div class="novel-admin-item">
                     <h4>පරිච්ඡේද ${chapter.chapter_number}: ${escapeHTML(chapter.title)}</h4>
                     <p>තත්ත්වය: ${escapeHTML(chapter.status)}</p>
+                    <button type="button" class="edit-chapter-button" data-id="${escapeHTML(chapter.id)}">Edit</button>
+                    <button type="button" class="delete-chapter-button" data-id="${escapeHTML(chapter.id)}">Delete</button>
                 </div>
             `).join("") : "<p>තවම පරිච්ඡේද එකතු කර නැහැ.</p>"}
         `;
 
         adminMessage.textContent = `පරිච්ඡේද ${chapters.length} ක් හමු වුණා.`;
+    }
+
+    if (deleteChapterButton) {
+        const chapterId = deleteChapterButton.dataset.id;
+
+        if (!confirm("මෙම පරිච්ඡේදය මකා දමන්නද?")) return;
+
+        adminMessage.textContent = "පරිච්ඡේදය මකා දමමින්...";
+
+        const { error } = await db
+            .from("chapters")
+            .delete()
+            .eq("id", chapterId);
+
+        if (error) {
+            adminMessage.textContent = "මකා දැමීමට නොහැකි වුණා: " + error.message;
+            return;
+        }
+
+        adminMessage.textContent = "පරිච්ඡේදය සාර්ථකව මකා දැමුවා!";
+        document.getElementById("load-chapters-button").click();
+    }
+
+    if (editChapterButton) {
+        const chapterId = editChapterButton.dataset.id;
+
+        adminMessage.textContent = "පරිච්ඡේදයේ තොරතුරු ලබාගනිමින්...";
+
+        const { data: chapter, error } = await db
+            .from("chapters")
+            .select("id, chapter_number, title, content")
+            .eq("id", chapterId)
+            .single();
+
+        if (error) {
+            adminMessage.textContent = "තොරතුරු ලබාගැනීමට නොහැකි වුණා: " + error.message;
+            return;
+        }
+
+        document.getElementById("chapter-management-list").innerHTML = `
+            <div class="admin-form">
+                <h3>පරිච්ඡේදය සංස්කරණය</h3>
+                <label>පරිච්ඡේද අංකය</label>
+                <input type="number" id="edit-chapter-number" min="1" value="${chapter.chapter_number}">
+                <label>පරිච්ඡේදයේ මාතෘකාව</label>
+                <input type="text" id="edit-chapter-title" value="${escapeHTML(chapter.title)}">
+                <label>පරිච්ඡේදයේ අන්තර්ගතය</label>
+                <textarea id="edit-chapter-content" rows="12">${escapeHTML(chapter.content)}</textarea>
+                <button type="button" id="update-chapter-button" data-id="${chapter.id}">වෙනස්කම් සුරකින්න</button>
+            </div>
+        `;
+
+        adminMessage.textContent = "පරිච්ඡේදය සංස්කරණය කළ හැකියි.";
+    }
+
+    if (updateChapterButton) {
+        const chapterId = updateChapterButton.dataset.id;
+        const number = Number(document.getElementById("edit-chapter-number").value);
+        const title = document.getElementById("edit-chapter-title").value.trim();
+        const content = document.getElementById("edit-chapter-content").value.trim();
+
+        if (!Number.isInteger(number) || number < 1 || !title || !content) {
+            adminMessage.textContent = "සියලු තොරතුරු නිවැරදිව ඇතුළත් කරන්න.";
+            return;
+        }
+
+        updateChapterButton.disabled = true;
+        adminMessage.textContent = "වෙනස්කම් සුරකිමින්...";
+
+        const { error } = await db
+            .from("chapters")
+            .update({
+                chapter_number: number,
+                title,
+                content
+            })
+            .eq("id", chapterId);
+
+        if (error) {
+            adminMessage.textContent = "වෙනස්කම් සුරැකීමට නොහැකි වුණා: " + error.message;
+            updateChapterButton.disabled = false;
+            return;
+        }
+
+        adminMessage.textContent = "පරිච්ඡේදය සාර්ථකව යාවත්කාලීන කළා!";
+        document.getElementById("load-chapters-button").click();
     }
 
     if (addButton) {
