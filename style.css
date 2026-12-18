@@ -1,0 +1,300 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap');
+
+:root {
+    --gold: #d4af37;
+    --light-gold: #f5d77a;
+    --dark-gold: #9f7925;
+    --black: #100e0b;
+    --brown: #211a10;
+    --cream: #f3e8ce;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Noto Sans Sinhala', sans-serif;
+}
+
+.header {
+    background: linear-gradient(135deg, #100e0b, #211a10);
+    border-bottom: 1px solid var(--gold);
+    padding: 25px 5%;
+    text-align: center;
+}
+
+.logo-icon {
+    color: var(--light-gold);
+    font-size: 35px;
+}
+
+.logo h1 {
+    color: var(--light-gold);
+    font-size: 36px;
+    margin: 8px 0;
+    letter-spacing: 2px;
+}
+
+.logo p {
+    color: #c6aa6b;
+    font-size: 13px;
+}
+
+.navbar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 35px;
+    margin-top: 25px;
+}
+
+.navbar a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.navbar a:hover {
+    color: var(--light-gold);
+}
+
+.hero {
+    min-height: 470px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 20px;
+    background:
+        linear-gradient(rgba(10, 8, 5, 0.72), rgba(10, 8, 5, 0.88)),
+        url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1800&q=85')
+        center/cover no-repeat;
+    border-bottom: 1px solid #8f702c;
+}
+
+.hero-content {
+    max-width: 800px;
+}
+
+.gold-line {
+    color: var(--light-gold);
+    font-size: 15px;
+}
+
+.hero h2 {
+    color: var(--light-gold);
+    font-size: clamp(27px, 5vw, 43px);
+    margin: 25px 0;
+}
+
+.hero p {
+    color: #e2d5b9;
+    line-height: 2.2;
+    font-size: 15px;
+    margin-bottom: 35px;
+}
+
+.gold-button {
+    display: inline-block;
+    background: linear-gradient(135deg, #f5d77a, #b58a28);
+    color: #171108;
+    padding: 13px 35px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.gold-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 25px #d4af3766;
+}
+
+.novels-section {
+    padding: 75px 6%;
+    text-align: center;
+}
+
+.section-title > span {
+    color: var(--light-gold);
+    font-size: 30px;
+}
+
+.section-title h2,
+.latest-section h2,
+.about-section h2 {
+    color: var(--light-gold);
+    font-size: 27px;
+    margin: 15px 0;
+}
+
+.section-title p {
+    color: #b9a98a;
+    font-size: 14px;
+}
+
+.novel-grid {
+    margin-top: 45px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+.empty-message {
+    grid-column: 1 / -1;
+    border: 1px solid #806529;
+    background: linear-gradient(145deg, #211a10, #15120d);
+    padding: 55px 20px;
+    border-radius: 10px;
+}
+
+.empty-message span {
+    font-size: 40px;
+}
+
+.empty-message h3 {
+    color: var(--light-gold);
+    margin: 20px 0;
+}
+
+.empty-message p {
+    color: #b9a98a;
+    font-size: 14px;
+}
+
+.latest-section {
+    text-align: center;
+    padding: 65px 20px;
+    background: #19140d;
+    border-top: 1px solid #715522;
+    border-bottom: 1px solid #715522;
+}
+
+.latest-section p,
+.about-section p {
+    color: #c5b797;
+    line-height: 2;
+    font-size: 14px;
+}
+
+.about-section {
+    text-align: center;
+    padding: 65px 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px 15px;
+    background: #090806;
+    border-top: 1px solid #806529;
+    color: #b9a16b;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+    .logo h1 {
+        font-size: 27px;
+    }
+
+    .navbar {
+        gap: 15px;
+    }
+
+    .navbar a {
+        font-size: 12px;
+    }
+
+    .hero {
+        min-height: 420px;
+    }
+
+    .novels-section {
+        padding: 55px 5%;
+    }/* Login and Registration Section */
+
+.auth-section {
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 40px 25px;
+    text-align: center;
+    background: linear-gradient(145deg, #211a10, #15120d);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+}
+
+.auth-section h2 {
+    color: var(--light-gold);
+    margin-bottom: 12px;
+}
+
+.auth-section p {
+    color: #c5b797;
+    margin-bottom: 25px;
+}
+
+.auth-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.auth-section button {
+    background: linear-gradient(135deg, #f5d77a, #b58a28);
+    color: #171108;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 5px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 8px 4px;
+}
+
+.auth-section input {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin: 12px 0;
+    background: #100e0b;
+    border: 1px solid #806529;
+    border-radius: 5px;
+    color: var(--cream);
+    font-family: inherit;
+}
+
+.auth-section input:focus {
+    outline: 1px solid var(--light-gold);
+}
+
+#auth-message {
+    color: var(--light-gold);
+    margin: 15px 0;
+    line-height: 1.8;
+}
+
+#google-login {
+    margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+    .auth-section {
+        margin: 30px 15px;
+        padding: 30px 18px;
+    }
+
+    .auth-buttons {
+        flex-direction: column;
+    }
+}
