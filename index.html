@@ -10,88 +10,109 @@
 </head>
 <body>
 
-    <header class="header">
-        <div class="logo">
-            <span class="logo-icon">✦</span>
+    <section class="auth-section" id="auth">
+        <div class="auth-logo">
+            <span>✦</span>
             <h1>සිතුවිලි දැහැන</h1>
             <p>වෙහෙසකර ගමනක සොඳුරුම නවාතැන්පොල</p>
         </div>
 
-        <nav class="navbar">
-            <a href="#home">මුල් පිටුව</a>
-            <a href="#novels">නවකතා</a>
-            <a href="#latest">අලුත්ම පරිච්ඡේද</a>
-            <a href="#about">අප ගැන</a>
-        </nav>
-    </header>
-<section class="auth-section" id="auth">
-    <h2>ඔබේ ගිණුමට පිවිසෙන්න</h2>
-    <p>සිතුවිලි දැහැන සමඟ කියවීම ආරම්භ කරන්න.</p>
+        <div id="auth-panel">
+            <h2 id="auth-title">ඔබේ ගිණුමට පිවිසෙන්න</h2>
+            <p id="auth-description">සිතුවිලි දැහැන සමඟ කියවීම ආරම්භ කරන්න.</p>
 
-    <div class="auth-buttons">
-        <button id="show-login">පිවිසෙන්න</button>
-        <button id="show-register">නව ගිණුමක් සාදන්න</button>
+            <div id="auth-message" role="status" aria-live="polite"></div>
+
+            <form id="login-form">
+                <input type="email" id="login-email" placeholder="Email ලිපිනය" autocomplete="email" required>
+                <input type="password" id="login-password" placeholder="Password" autocomplete="current-password" required>
+                <button type="submit" id="login-submit">පිවිසෙන්න</button>
+            </form>
+
+            <form id="register-form" hidden>
+                <input type="text" id="register-name" placeholder="ඔබේ නම" autocomplete="name" required>
+                <input type="email" id="register-email" placeholder="Email ලිපිනය" autocomplete="email" required>
+                <input type="password" id="register-password" placeholder="Password (අවම අක්ෂර 8)" autocomplete="new-password" minlength="8" required>
+                <button type="submit" id="register-submit">ගිණුම සාදන්න</button>
+            </form>
+
+            <div class="auth-switch">
+                <span id="switch-text">අලුත් පාඨකයෙක්ද?</span>
+                <button type="button" id="show-register">නව ගිණුමක් සාදන්න</button>
+                <button type="button" id="show-login" hidden>දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න</button>
+            </div>
+
+            <div class="auth-divider"><span>හෝ</span></div>
+            <button id="google-login" type="button">Google මඟින් පිවිසෙන්න</button>
+        </div>
+
+        <div id="signed-in-panel" hidden>
+            <h2>සාදරයෙන් පිළිගනිමු!</h2>
+            <p id="signed-in-message"></p>
+            <button type="button" id="logout-button">ගිණුමෙන් ඉවත් වන්න</button>
+        </div>
+    </section>
+
+    <div id="site-content" hidden>
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">✦</span>
+                <h1>සිතුවිලි දැහැන</h1>
+                <p>වෙහෙසකර ගමනක සොඳුරුම නවාතැන්පොල</p>
+            </div>
+
+            <nav class="navbar">
+                <a href="#home">මුල් පිටුව</a>
+                <a href="#novels">නවකතා</a>
+                <a href="#latest">අලුත්ම පරිච්ඡේද</a>
+                <a href="#about">අප ගැන</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero" id="home">
+                <div class="hero-content">
+                    <span class="gold-line">✧ සාදරයෙන් පිළිගනිමු ✧</span>
+                    <h2>සිතුවිලි අතර අතරමං වෙන්න...</h2>
+                    <p>ජීවිතයේ නොකියූ කතා, හදවතේ ලියවුණු හැඟීම් සහ ආදරණීය නවකතා සමඟින් ඔබේම ලෝකයකට පිවිසෙන්න.</p>
+                    <a href="#novels" class="gold-button">නවකතා කියවන්න</a>
+                </div>
+            </section>
+
+            <section class="novels-section" id="novels">
+                <div class="section-title">
+                    <span>✦</span>
+                    <h2>අපේ නවකතා එකතුව</h2>
+                    <p>ඔබ වෙනුවෙන් ලියවුණු ආදරණීය කතා</p>
+                </div>
+
+                <div class="novel-grid">
+                    <div class="empty-message">
+                        <span>📖</span>
+                        <h3>ඔබේ ඊළඟ කතාව මෙතැනින් ඇරඹේ...</h3>
+                        <p>අපගේ නවකතා ඉක්මනින්ම මෙහි පළ කෙරේ.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="latest-section" id="latest">
+                <h2>අලුත්ම පරිච්ඡේද</h2>
+                <p>නවතම කතාංග සමඟින් ඉක්මනින් හමුවෙමු.</p>
+            </section>
+
+            <section class="about-section" id="about">
+                <h2>සිතුවිලි දැහැන</h2>
+                <p>වෙහෙසකර ගමනක සොඳුරුම නවාතැන්පොල</p>
+                <p>කියවීමෙන් හදවතට සැනසීමක්...</p>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2026 සිතුවිලි දැහැන | සියලුම හිමිකම් ඇවිරිණි.</p>
+        </footer>
     </div>
 
-    <div id="auth-message"></div>
-
-    <form id="register-form" style="display:none;">
-        <input type="text" id="register-name" placeholder="ඔබේ නම" required>
-        <input type="email" id="register-email" placeholder="Email ලිපිනය" required>
-        <input type="password" id="register-password" placeholder="Password" required minlength="8">
-        <button type="submit">ගිණුම සාදන්න</button>
-    </form>
-
-    <form id="login-form" style="display:none;">
-        <input type="email" id="login-email" placeholder="Email ලිපිනය" required>
-        <input type="password" id="login-password" placeholder="Password" required>
-        <button type="submit">පිවිසෙන්න</button>
-    </form>
-
-    <button id="google-login" type="button">Google මඟින් පිවිසෙන්න</button>
-</section>
-    <main>
-        <section class="hero" id="home">
-            <div class="hero-content">
-                <span class="gold-line">✧ සාදරයෙන් පිළිගනිමු ✧</span>
-                <h2>සිතුවිලි අතර අතරමං වෙන්න...</h2>
-                <p>ජීවිතයේ නොකියූ කතා, හදවතේ ලියවුණු හැඟීම් සහ ආදරණීය නවකතා සමඟින් ඔබේම ලෝකයකට පිවිසෙන්න.</p>
-                <a href="#novels" class="gold-button">නවකතා කියවන්න</a>
-            </div>
-        </section>
-
-        <section class="novels-section" id="novels">
-            <div class="section-title">
-                <span>✦</span>
-                <h2>අපේ නවකතා එකතුව</h2>
-                <p>ඔබ වෙනුවෙන් ලියවුණු ආදරණීය කතා</p>
-            </div>
-
-            <div class="novel-grid">
-                <div class="empty-message">
-                    <span>📖</span>
-                    <h3>ඔබේ ඊළඟ කතාව මෙතැනින් ඇරඹේ...</h3>
-                    <p>අපගේ නවකතා ඉක්මනින්ම මෙහි පළ කෙරේ.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="latest-section" id="latest">
-            <h2>අලුත්ම පරිච්ඡේද</h2>
-            <p>නවතම කතාංග සමඟින් ඉක්මනින් හමුවෙමු.</p>
-        </section>
-
-        <section class="about-section" id="about">
-            <h2>සිතුවිලි දැහැන</h2>
-            <p>වෙහෙසකර ගමනක සොඳුරුම නවාතැන්පොල</p>
-            <p>කියවීමෙන් හදවතට සැනසීමක්...</p>
-        </section>
-    </main>
-
-    <footer>
-        <p>© 2026 සිතුවිලි දැහැන | සියලුම හිමිකම් ඇවිරිණි.</p>
-    </footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js"></script>
 </body>
 </html>

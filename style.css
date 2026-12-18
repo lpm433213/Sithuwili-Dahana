@@ -15,6 +15,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 html {
     scroll-behavior: smooth;
 }
@@ -23,6 +27,137 @@ body {
     background: var(--black);
     color: var(--cream);
     font-family: 'Noto Sans Sinhala', sans-serif;
+}
+
+.auth-section {
+    width: min(100% - 30px, 460px);
+    margin: 8vh auto;
+    padding: 40px 28px;
+    text-align: center;
+    background: linear-gradient(145deg, #211a10, #15120d);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px #0008;
+}
+
+.auth-logo {
+    margin-bottom: 35px;
+}
+
+.auth-logo span {
+    color: var(--light-gold);
+    font-size: 35px;
+}
+
+.auth-logo h1 {
+    color: var(--light-gold);
+    font-size: 30px;
+    margin: 8px 0;
+}
+
+.auth-logo p,
+#auth-description {
+    color: #c5b797;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.auth-section h2 {
+    color: var(--light-gold);
+    font-size: 21px;
+    margin-bottom: 12px;
+}
+
+#auth-description {
+    margin-bottom: 22px;
+}
+
+.auth-section form {
+    margin-top: 15px;
+}
+
+.auth-section input {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 13px 0;
+    background: #100e0b;
+    border: 1px solid #806529;
+    border-radius: 5px;
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.auth-section input:focus {
+    outline: 1px solid var(--light-gold);
+}
+
+.auth-section button {
+    width: 100%;
+    background: linear-gradient(135deg, #f5d77a, #b58a28);
+    color: #171108;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 5px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+.auth-section button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.auth-switch {
+    margin-top: 22px;
+    color: #c5b797;
+    font-size: 13px;
+}
+
+.auth-switch button {
+    background: transparent;
+    color: var(--light-gold);
+    border: 1px solid #806529;
+    margin-top: 10px;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    color: #b9a98a;
+    font-size: 13px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #806529;
+}
+
+#google-login {
+    background: #f3e8ce;
+    color: #171108;
+}
+
+#auth-message {
+    color: var(--light-gold);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 12px 0;
+}
+
+#signed-in-panel p {
+    color: #c5b797;
+    margin: 18px 0;
+    overflow-wrap: anywhere;
 }
 
 .header {
@@ -202,6 +337,15 @@ footer {
 }
 
 @media (max-width: 600px) {
+    .auth-section {
+        margin: 5vh auto;
+        padding: 30px 20px;
+    }
+
+    .auth-logo h1 {
+        font-size: 25px;
+    }
+
     .logo h1 {
         font-size: 27px;
     }
@@ -220,81 +364,5 @@ footer {
 
     .novels-section {
         padding: 55px 5%;
-    }/* Login and Registration Section */
-
-.auth-section {
-    max-width: 600px;
-    margin: 50px auto;
-    padding: 40px 25px;
-    text-align: center;
-    background: linear-gradient(145deg, #211a10, #15120d);
-    border: 1px solid var(--gold);
-    border-radius: 12px;
-}
-
-.auth-section h2 {
-    color: var(--light-gold);
-    margin-bottom: 12px;
-}
-
-.auth-section p {
-    color: #c5b797;
-    margin-bottom: 25px;
-}
-
-.auth-buttons {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.auth-section button {
-    background: linear-gradient(135deg, #f5d77a, #b58a28);
-    color: #171108;
-    border: none;
-    padding: 12px 22px;
-    border-radius: 5px;
-    font-family: inherit;
-    font-weight: 700;
-    cursor: pointer;
-    margin: 8px 4px;
-}
-
-.auth-section input {
-    display: block;
-    width: 100%;
-    padding: 13px;
-    margin: 12px 0;
-    background: #100e0b;
-    border: 1px solid #806529;
-    border-radius: 5px;
-    color: var(--cream);
-    font-family: inherit;
-}
-
-.auth-section input:focus {
-    outline: 1px solid var(--light-gold);
-}
-
-#auth-message {
-    color: var(--light-gold);
-    margin: 15px 0;
-    line-height: 1.8;
-}
-
-#google-login {
-    margin-top: 20px;
-}
-
-@media (max-width: 600px) {
-    .auth-section {
-        margin: 30px 15px;
-        padding: 30px 18px;
-    }
-
-    .auth-buttons {
-        flex-direction: column;
     }
 }
