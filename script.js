@@ -483,6 +483,16 @@ document.addEventListener("click", async (event) => {
     manageNovelsButton.click();
 });
 
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
 manageChaptersButton.addEventListener("click", async () => {
     adminMessage.textContent = "නවකතා ලබාගනිමින්...";
 
@@ -501,10 +511,6 @@ manageChaptersButton.addEventListener("click", async () => {
         adminWorkspace.innerHTML = "";
         return;
     }
-
-    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[char]);
 
     adminWorkspace.innerHTML = `
         <div class="admin-form">
