@@ -268,10 +268,43 @@ async function loadChapterContent(chapterId) {
         return;
     }
 
+    const { data: authData } = await db.auth.getUser();
+    const userId = authData.user.id;
+
+    const { data: existingBookmark } = await db
+        .from("bookmarks")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("chapter_id", chapterId)
+        .maybeSingle();
+
+    const { data: existingHistory } = await db
+        .from("reading_history")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("chapter_id", chapterId)
+        .maybeSingle();
+
+    if (existingHistory) {
+        await db.from("reading_history")
+            .update({ last_read_at: new Date().toISOString() })
+            .eq("id", existingHistory.id);
+    } else {
+        await db.from("reading_history").insert({
+            user_id: userId,
+            novel_id: chapter.novel_id,
+            chapter_id: chapterId,
+            last_read_at: new Date().toISOString()
+        });
+    }
+
     novelGrid.innerHTML = `
         <article class="reader-content">
             <button type="button" id="back-to-chapters" data-id="${escapeHTML(chapter.novel_id)}">
                 ← පරිච්ඡේද වෙත ආපසු
+            </button>
+            <button type="button" id="bookmark-chapter" data-id="${escapeHTML(chapterId)}">
+                ${existingBookmark ? "★ Bookmark කර ඇත" : "☆ Bookmark කරන්න"}
             </button>
             <h2>පරිච්ඡේද ${chapter.chapter_number}</h2>
             <h3>${escapeHTML(chapter.title)}</h3>
@@ -286,6 +319,45 @@ novelGrid.addEventListener("click", async (event) => {
     const readChapterButton = event.target.closest(".read-chapter-button");
     const backToNovelsButton = event.target.closest("#back-to-novels");
     const backToChaptersButton = event.target.closest("#back-to-chapters");
+    const bookmarkButton = event.target.closest("#bookmark-chapter");
+
+    if (bookmarkButton) {
+        const { data: userData } = await db.auth.getUser();
+        const userId = userData.user.id;
+        const chapterId = bookmarkButton.dataset.id;
+
+        const { data: saved, error: findError } = await db
+            .from("bookmarks")
+            .select("id")
+            .eq("user_id", userId)
+            .eq("chapter_id", chapterId)
+            .maybeSingle();
+
+        if (findError) {
+            alert("Bookmark පරීක්ෂා කිරීමට නොහැකි වුණා.");
+            return;
+        }
+
+        if (saved) {
+            const { error } = await db.from("bookmarks").delete().eq("id", saved.id);
+            if (error) {
+                alert("Bookmark ඉවත් කිරීමට නොහැකි වුණා.");
+                return;
+            }
+            bookmarkButton.textContent = "☆ Bookmark කරන්න";
+        } else {
+            const { error } = await db.from("bookmarks").insert({
+                user_id: userId,
+                chapter_id: chapterId
+            });
+            if (error) {
+                alert("Bookmark සුරැකීමට නොහැකි වුණා.");
+                return;
+            }
+            bookmarkButton.textContent = "★ Bookmark කර ඇත";
+        }
+        return;
+    }
 
     if (readNovelButton) {
         await loadNovelChapters(readNovelButton.dataset.id);
