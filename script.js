@@ -482,3 +482,127 @@ document.addEventListener("click", async (event) => {
     adminMessage.textContent = "නවකතාව සාර්ථකව යාවත්කාලීන කළා!";
     manageNovelsButton.click();
 });
+
+manageChaptersButton.addEventListener("click", async () => {
+    adminMessage.textContent = "නවකතා ලබාගනිමින්...";
+
+    const { data: novels, error } = await db
+        .from("novels")
+        .select("id, title")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        adminMessage.textContent = "නවකතා ලබාගැනීමට නොහැකි වුණා: " + error.message;
+        return;
+    }
+
+    if (!novels || novels.length === 0) {
+        adminMessage.textContent = "පළමුව නවකතාවක් එකතු කරන්න.";
+        adminWorkspace.innerHTML = "";
+        return;
+    }
+
+    const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+
+    adminWorkspace.innerHTML = `
+        <div class="admin-form">
+            <h3>පරිච්ඡේද කළමනාකරණය</h3>
+            <label>නවකතාව තෝරන්න</label>
+            <select id="chapter-novel-select">
+                ${novels.map(novel => `
+                    <option value="${escapeHTML(novel.id)}">${escapeHTML(novel.title)}</option>
+                `).join("")}
+            </select>
+            <button type="button" id="load-chapters-button">පරිච්ඡේද බලන්න</button>
+            <div id="chapter-management-list"></div>
+        </div>
+    `;
+
+    adminMessage.textContent = "නවකතාවක් තෝරන්න.";
+});
+
+adminWorkspace.addEventListener("click", async event => {
+    const loadButton = event.target.closest("#load-chapters-button");
+    const addButton = event.target.closest("#add-chapter-button");
+    const saveButton = event.target.closest("#save-chapter-button");
+
+    if (loadButton) {
+        const novelId = document.getElementById("chapter-novel-select").value;
+        const list = document.getElementById("chapter-management-list");
+
+        adminMessage.textContent = "පරිච්ඡේද ලබාගනිමින්...";
+
+        const { data: chapters, error } = await db
+            .from("chapters")
+            .select("id, chapter_number, title, content, status")
+            .eq("novel_id", novelId)
+            .order("chapter_number", { ascending: true });
+
+        if (error) {
+            adminMessage.textContent = "පරිච්ඡේද ලබාගැනීමට නොහැකි වුණා: " + error.message;
+            return;
+        }
+
+        list.innerHTML = `
+            <button type="button" id="add-chapter-button">+ පරිච්ඡේදයක් එකතු කරන්න</button>
+            ${chapters.length ? chapters.map(chapter => `
+                <div class="novel-admin-item">
+                    <h4>පරිච්ඡේද ${chapter.chapter_number}: ${escapeHTML(chapter.title)}</h4>
+                    <p>තත්ත්වය: ${escapeHTML(chapter.status)}</p>
+                </div>
+            `).join("") : "<p>තවම පරිච්ඡේද එකතු කර නැහැ.</p>"}
+        `;
+
+        adminMessage.textContent = `පරිච්ඡේද ${chapters.length} ක් හමු වුණා.`;
+    }
+
+    if (addButton) {
+        document.getElementById("chapter-management-list").innerHTML = `
+            <div class="admin-form">
+                <h3>නව පරිච්ඡේදයක්</h3>
+                <label>පරිච්ඡේද අංකය</label>
+                <input type="number" id="chapter-number" min="1" placeholder="1">
+                <label>පරිච්ඡේදයේ මාතෘකාව</label>
+                <input type="text" id="chapter-title" placeholder="පරිච්ඡේදයේ නම">
+                <label>පරිච්ඡේදයේ අන්තර්ගතය</label>
+                <textarea id="chapter-content" rows="12" placeholder="පරිච්ඡේදයේ කතාව මෙතැන ලියන්න..."></textarea>
+                <button type="button" id="save-chapter-button">පරිච්ඡේදය සුරකින්න</button>
+            </div>
+        `;
+    }
+
+    if (saveButton) {
+        const novelId = document.getElementById("chapter-novel-select").value;
+        const number = Number(document.getElementById("chapter-number").value);
+        const title = document.getElementById("chapter-title").value.trim();
+        const content = document.getElementById("chapter-content").value.trim();
+
+        if (!Number.isInteger(number) || number < 1 || !title || !content) {
+            adminMessage.textContent = "සියලු තොරතුරු නිවැරදිව ඇතුළත් කරන්න.";
+            return;
+        }
+
+        saveButton.disabled = true;
+        adminMessage.textContent = "පරිච්ඡේදය සුරකිමින්...";
+
+        const { error } = await db.from("chapters").insert({
+            novel_id: novelId,
+            chapter_number: number,
+            title,
+            content,
+            status: "draft"
+        });
+
+        if (error) {
+            adminMessage.textContent = "පරිච්ඡේදය සුරැකීමට නොහැකි වුණා: " + error.message;
+            saveButton.disabled = false;
+            return;
+        }
+
+        adminMessage.textContent = "පරිච්ඡේදය සාර්ථකව සුරැකුණා!";
+        document.getElementById("load-chapters-button").click();
+    }
+});
+
