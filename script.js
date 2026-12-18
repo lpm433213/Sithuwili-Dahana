@@ -316,3 +316,47 @@ document.addEventListener("click", async (event) => {
     adminMessage.textContent = "නවකතාව සහ Cover Image එක සාර්ථකව සුරැකුණා!";
     adminWorkspace.innerHTML = "";
 });
+
+manageNovelsButton.addEventListener("click", async () => {
+    adminMessage.textContent = "නවකතා ලබාගනිමින්...";
+
+    const { data: novels, error } = await db
+        .from("novels")
+        .select("id, title, author, description, cover_url, status, created_at")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        adminMessage.textContent = "නවකතා ලබාගැනීමට නොහැකි වුණා: " + error.message;
+        return;
+    }
+
+    if (!novels || novels.length === 0) {
+        adminMessage.textContent = "තවම නවකතා එකතු කර නැහැ.";
+        adminWorkspace.innerHTML = "";
+        return;
+    }
+
+    const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+    adminWorkspace.innerHTML = `
+        <div class="admin-form">
+            <h3>නවකතා කළමනාකරණය</h3>
+            ${novels.map(novel => `
+                <div class="novel-admin-item">
+                    <img src="${escapeHTML(novel.cover_url)}" alt="Cover">
+                    <h4>${escapeHTML(novel.title)}</h4>
+                    <p>කර්තෘ: ${escapeHTML(novel.author)}</p>
+                    <p>තත්ත්වය: ${escapeHTML(novel.status)}</p>
+                </div>
+            `).join("")}
+        </div>
+    `;
+
+    adminMessage.textContent = `නවකතා ${novels.length} ක් හමු වුණා.`;
+});
