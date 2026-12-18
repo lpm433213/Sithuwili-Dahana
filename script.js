@@ -299,8 +299,8 @@ document.addEventListener("click", async (event) => {
         .from("novels")
         .insert({
             title: title,
-            auther: author,
-            descripsion: description,
+            author: author,
+            description: description,
             cover_url: publicUrlData.publicUrl,
             status: "draft"
         });
