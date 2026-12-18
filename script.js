@@ -314,12 +314,68 @@ async function loadChapterContent(chapterId) {
 }
 
 
+async function loadSavedChapters(type) {
+    novelGrid.innerHTML = '<div class="empty-message"><h3>ලැයිස්තුව ලබාගනිමින්...</h3></div>';
+
+    const { data: authData } = await db.auth.getUser();
+    const userId = authData.user.id;
+
+    let query;
+
+    if (type === "bookmarks") {
+        query = db.from("bookmarks")
+            .select("id, chapter:chapters(id, chapter_number, title, novel:novels(title))")
+            .eq("user_id", userId)
+            .order("created_at", { ascending: false });
+    } else {
+        query = db.from("reading_history")
+            .select("id, last_read_at, chapter:chapters(id, chapter_number, title, novel:novels(title))")
+            .eq("user_id", userId)
+            .order("last_read_at", { ascending: false });
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+        novelGrid.innerHTML = '<div class="empty-message"><h3>දත්ත ලබාගැනීමට නොහැකි වුණා.</h3></div>';
+        return;
+    }
+
+    const title = type === "bookmarks" ? "මගේ Bookmarks" : "Reading History";
+
+    novelGrid.innerHTML = `
+        <div class="reader-chapter-list">
+            <button type="button" id="back-to-novels">← නවකතා වෙත</button>
+            <h2>${title}</h2>
+            ${data.length ? data.map(item => item.chapter ? `
+                <div class="reader-chapter-item">
+                    <h3>${escapeHTML(item.chapter.novel?.title || "නවකතාව")}</h3>
+                    <p>පරිච්ඡේද ${item.chapter.chapter_number} - ${escapeHTML(item.chapter.title)}</p>
+                    <button type="button" class="read-chapter-button" data-id="${escapeHTML(item.chapter.id)}">කියවන්න</button>
+                </div>
+            ` : "").join("") : '<p>තවම කිසිවක් නැහැ.</p>'}
+        </div>
+    `;
+}
+
 novelGrid.addEventListener("click", async (event) => {
     const readNovelButton = event.target.closest(".read-novel-button");
     const readChapterButton = event.target.closest(".read-chapter-button");
     const backToNovelsButton = event.target.closest("#back-to-novels");
     const backToChaptersButton = event.target.closest("#back-to-chapters");
     const bookmarkButton = event.target.closest("#bookmark-chapter");
+    const showBookmarksButton = event.target.closest("#show-bookmarks");
+    const showHistoryButton = event.target.closest("#show-history");
+
+    if (showBookmarksButton) {
+        await loadSavedChapters("bookmarks");
+        return;
+    }
+
+    if (showHistoryButton) {
+        await loadSavedChapters("history");
+        return;
+    }
 
     if (bookmarkButton) {
         const { data: userData } = await db.auth.getUser();
