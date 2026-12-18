@@ -353,10 +353,132 @@ manageNovelsButton.addEventListener("click", async () => {
                     <h4>${escapeHTML(novel.title)}</h4>
                     <p>කර්තෘ: ${escapeHTML(novel.author)}</p>
                     <p>තත්ත්වය: ${escapeHTML(novel.status)}</p>
+                    <button type="button" class="edit-novel-button" data-id="${escapeHTML(novel.id)}">Edit</button>
+                    <button type="button" class="delete-novel-button" data-id="${escapeHTML(novel.id)}">Delete</button>
                 </div>
             `).join("")}
         </div>
     `;
 
     adminMessage.textContent = `නවකතා ${novels.length} ක් හමු වුණා.`;
+});
+
+document.addEventListener("click", async (event) => {
+    const editButton = event.target.closest(".edit-novel-button");
+    const deleteButton = event.target.closest(".delete-novel-button");
+
+    if (deleteButton) {
+        const id = deleteButton.dataset.id;
+
+        if (!confirm("මෙම නවකතාව මකා දැමීමට අවශ්‍යද?")) return;
+
+        const { error } = await db
+            .from("novels")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+            adminMessage.textContent = "මකා දැමීමට නොහැකි වුණා: " + error.message;
+            return;
+        }
+
+        adminMessage.textContent = "නවකතාව සාර්ථකව මකා දැමුවා.";
+        manageNovelsButton.click();
+        return;
+    }
+
+    if (editButton) {
+        const id = editButton.dataset.id;
+
+        const { data: novel, error } = await db
+            .from("novels")
+            .select("*")
+            .eq("id", id)
+            .single();
+
+        if (error) {
+            adminMessage.textContent = "නවකතාව ලබාගැනීමට නොහැකි වුණා: " + error.message;
+            return;
+        }
+
+        const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#39;"
+        })[c]);
+
+        adminWorkspace.innerHTML = `
+            <div class="admin-form">
+                <h3>නවකතාව සංස්කරණය කරන්න</h3>
+                <label>නවකතාවේ නම</label>
+                <input id="edit-novel-title" value="${safe(novel.title)}">
+                <label>කර්තෘ</label>
+                <input id="edit-novel-author" value="${safe(novel.author)}">
+                <label>විස්තරය</label>
+                <textarea id="edit-novel-description">${safe(novel.description)}</textarea>
+                <label>අලුත් Cover Image එකක් තෝරන්න (අවශ්‍ය නම්)</label>
+                <input type="file" id="edit-novel-cover" accept="image/*">
+                <button type="button" id="update-novel-button" data-id="${safe(id)}">වෙනස්කම් සුරකින්න</button>
+                <button type="button" id="cancel-edit-novel">අවලංගු කරන්න</button>
+            </div>
+        `;
+        adminMessage.textContent = "නවකතාව සංස්කරණය කරන්න.";
+    }
+
+    if (event.target.id === "cancel-edit-novel") {
+        manageNovelsButton.click();
+    }
+});
+
+document.addEventListener("click", async (event) => {
+    if (event.target.id !== "update-novel-button") return;
+
+    const button = event.target;
+    const id = button.dataset.id;
+    const title = document.getElementById("edit-novel-title").value.trim();
+    const author = document.getElementById("edit-novel-author").value.trim();
+    const description = document.getElementById("edit-novel-description").value.trim();
+    const file = document.getElementById("edit-novel-cover").files[0];
+
+    if (!title || !author) {
+        adminMessage.textContent = "නවකතාවේ නම සහ කර්තෘ ඇතුළත් කරන්න.";
+        return;
+    }
+
+    button.disabled = true;
+    let updateData = { title, author, description };
+
+    if (file) {
+        if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+            adminMessage.textContent = "5MB ට අඩු Image ගොනුවක් තෝරන්න.";
+            button.disabled = false;
+            return;
+        }
+
+        const path = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const { data: uploaded, error: uploadError } = await db
+            .storage.from("novel-covers")
+            .upload(path, file, { contentType: file.type });
+
+        if (uploadError) {
+            adminMessage.textContent = "Image Upload Error: " + uploadError.message;
+            button.disabled = false;
+            return;
+        }
+
+        updateData.cover_url = db.storage.from("novel-covers").getPublicUrl(uploaded.path).data.publicUrl;
+    }
+
+    const { error } = await db
+        .from("novels")
+        .update(updateData)
+        .eq("id", id);
+
+    if (error) {
+        adminMessage.textContent = "වෙනස්කම් සුරැකීමට නොහැකි වුණා: " + error.message;
+        button.disabled = false;
+        return;
+    }
+
+    adminMessage.textContent = "නවකතාව සාර්ථකව යාවත්කාලීන කළා!";
+    manageNovelsButton.click();
 });
