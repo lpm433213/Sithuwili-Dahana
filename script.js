@@ -24,7 +24,12 @@ const logoutButton = document.getElementById("logout-button");
 const signedInPanel = document.getElementById("signed-in-panel");
 const signedInMessage = document.getElementById("signed-in-message");
 const siteContent = document.getElementById("site-content");
-
+const adminDashboard = document.getElementById("admin-dashboard");
+const adminMessage = document.getElementById("admin-message");
+const adminWorkspace = document.getElementById("admin-workspace");
+const addNovelButton = document.getElementById("add-novel-button");
+const manageNovelsButton = document.getElementById("manage-novels-button");
+const manageChaptersButton = document.getElementById("manage-chapters-button");
 function showMessage(message, isError = false) {
     authMessage.textContent = message;
     authMessage.style.color = isError ? "#ff7777" : "#b9a16b";
@@ -152,6 +157,7 @@ logoutButton.addEventListener("click", async () => {
 async function updateUserInterface(session) {
     if (!session || !session.user) {
         siteContent.hidden = true;
+        adminDashboard.hidden = true;
         signedInPanel.hidden = true;
         authPanel.hidden = false;
         authSection.hidden = false;
@@ -167,6 +173,26 @@ async function updateUserInterface(session) {
 
     signedInMessage.textContent = `ආයුබෝවන් ${displayName}!`;
     siteContent.hidden = false;
+
+    adminDashboard.hidden = true;
+    adminMessage.textContent = "";
+
+    const { data: profile, error } = await db
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
+
+    if (error) {
+        console.error("Profile role lookup failed:", error);
+        adminMessage.textContent = "පරිශීලක අවසර පරීක්ෂා කිරීමේදී ගැටලුවක් ඇති වුණා.";
+        return;
+    }
+
+    if (profile.role === "admin") {
+        adminDashboard.hidden = false;
+        adminMessage.textContent = "පරිපාලක ප්‍රවේශය සාර්ථකයි.";
+    }
 }
 
 db.auth.onAuthStateChange((event, session) => {
@@ -193,3 +219,68 @@ async function initializeAuth() {
 initializeAuth();
 
 console.log("Sithuwuli Dahana - Authentication Ready!");
+cat >> script.js <<'EOF'
+
+addNovelButton.addEventListener("click", () => {
+    adminWorkspace.innerHTML = `
+        <div class="admin-form">
+            <h3>නවකතාවක් එකතු කරන්න</h3>
+
+            <label>නවකතාවේ නම</label>
+            <input type="text" id="novel-title" placeholder="නවකතාවේ නම">
+
+            <label>කර්තෘ</label>
+            <input type="text" id="novel-author" placeholder="කර්තෘගේ නම">
+
+            <label>විස්තරය</label>
+            <textarea id="novel-description" placeholder="නවකතාව පිළිබඳ විස්තරය"></textarea>
+
+            <label>Cover Image URL</label>
+            <input type="url" id="novel-cover" placeholder="පින්තූරයේ URL එක">
+
+            <button type="button" id="save-novel-button">නවකතාව සුරකින්න</button>
+        </div>
+    `;
+});
+EOF
+cat >> script.js <<'EOF'
+
+document.addEventListener("click", async (event) => {
+    if (event.target.id !== "save-novel-button") return;
+
+    const title = document.getElementById("novel-title").value.trim();
+    const author = document.getElementById("novel-author").value.trim();
+    const description = document.getElementById("novel-description").value.trim();
+    const cover = document.getElementById("novel-cover").value.trim();
+
+    if (!title || !author) {
+        adminMessage.textContent = "නවකතාවේ නම සහ කර්තෘගේ නම ඇතුළත් කරන්න.";
+        return;
+    }
+
+    const saveButton = event.target;
+    saveButton.disabled = true;
+    saveButton.textContent = "සුරකිමින් පවතී...";
+
+    const { error } = await db
+        .from("novels")
+        .insert({
+            title: title,
+            auther: author,
+            descripsion: description,
+            cover_url: cover,
+            status: "draft"
+        });
+
+    if (error) {
+        console.error("Novel save error:", error);
+        adminMessage.textContent = "නවකතාව සුරැකීමට නොහැකි වුණා: " + error.message;
+        saveButton.disabled = false;
+        saveButton.textContent = "නවකතාව සුරකින්න";
+        return;
+    }
+
+    adminMessage.textContent = "නවකතාව සාර්ථකව සුරැකුණා!";
+    adminWorkspace.innerHTML = "";
+});
+EOF
