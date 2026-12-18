@@ -24,6 +24,7 @@ const logoutButton = document.getElementById("logout-button");
 const signedInPanel = document.getElementById("signed-in-panel");
 const signedInMessage = document.getElementById("signed-in-message");
 const siteContent = document.getElementById("site-content");
+const novelGrid = document.querySelector(".novel-grid");
 const adminDashboard = document.getElementById("admin-dashboard");
 const adminMessage = document.getElementById("admin-message");
 const adminWorkspace = document.getElementById("admin-workspace");
@@ -154,6 +155,149 @@ logoutButton.addEventListener("click", async () => {
     showLoginForm();
 });
 
+async function loadPublishedNovels() {
+    novelGrid.innerHTML = `
+        <div class="empty-message">
+            <span>⏳</span>
+            <h3>නවකතා ලබාගනිමින්...</h3>
+        </div>
+    `;
+
+    const { data: novels, error } = await db
+        .from("novels")
+        .select("id, title, author, description, cover_url")
+        .eq("status", "published")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Novel loading failed:", error);
+        novelGrid.innerHTML = `
+            <div class="empty-message">
+                <h3>නවකතා ලබාගැනීමට නොහැකි වුණා.</h3>
+            </div>
+        `;
+        return;
+    }
+
+    if (!novels || novels.length === 0) {
+        novelGrid.innerHTML = `
+            <div class="empty-message">
+                <span>📖</span>
+                <h3>තවමත් ප්‍රකාශිත නවකතා නැහැ.</h3>
+                <p>අලුත් නවකතා ඉක්මනින්ම මෙහි පළ කෙරේ.</p>
+            </div>
+        `;
+        return;
+    }
+
+    novelGrid.innerHTML = novels.map(novel => `
+        <article class="novel-card">
+            <img src="${escapeHTML(novel.cover_url || '')}" alt="${escapeHTML(novel.title)}">
+            <h3>${escapeHTML(novel.title)}</h3>
+            <p>කර්තෘ: ${escapeHTML(novel.author)}</p>
+            <p>${escapeHTML(novel.description || '')}</p>
+            <button type="button" class="read-novel-button" data-id="${escapeHTML(novel.id)}">
+                කියවන්න
+            </button>
+        </article>
+    `).join("");
+}
+
+
+async function loadNovelChapters(novelId) {
+    const { data: chapters, error } = await db
+        .from("chapters")
+        .select("id, chapter_number, title")
+        .eq("novel_id", novelId)
+        .eq("status", "published")
+        .order("chapter_number", { ascending: true });
+
+    if (error) {
+        console.error("Chapter loading failed:", error);
+        novelGrid.innerHTML = '<div class="empty-message"><h3>පරිච්ඡේද ලබාගැනීමට නොහැකි වුණා.</h3></div>';
+        return;
+    }
+
+    if (!chapters || chapters.length === 0) {
+        novelGrid.innerHTML = `
+            <div class="empty-message">
+                <h3>තවමත් ප්‍රකාශිත පරිච්ඡේද නැහැ.</h3>
+                <button type="button" id="back-to-novels">නවකතා වෙත ආපසු</button>
+            </div>
+        `;
+        return;
+    }
+
+    novelGrid.innerHTML = `
+        <div class="reader-chapter-list">
+            <button type="button" id="back-to-novels">← නවකතා වෙත ආපසු</button>
+            <h2>පරිච්ඡේද තෝරන්න</h2>
+            ${chapters.map(chapter => `
+                <div class="reader-chapter-item">
+                    <h3>පරිච්ඡේද ${chapter.chapter_number}: ${escapeHTML(chapter.title)}</h3>
+                    <button type="button" class="read-chapter-button" data-id="${escapeHTML(chapter.id)}">
+                        කියවන්න
+                    </button>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+
+async function loadChapterContent(chapterId) {
+    novelGrid.innerHTML = `
+        <div class="empty-message">
+            <h3>කතාව ලබාගනිමින්...</h3>
+        </div>
+    `;
+
+    const { data: chapter, error } = await db
+        .from("chapters")
+        .select("id, novel_id, chapter_number, title, content")
+        .eq("id", chapterId)
+        .eq("status", "published")
+        .single();
+
+    if (error || !chapter) {
+        novelGrid.innerHTML = `
+            <div class="empty-message">
+                <h3>කතාව ලබාගැනීමට නොහැකි වුණා.</h3>
+            </div>
+        `;
+        return;
+    }
+
+    novelGrid.innerHTML = `
+        <article class="reader-content">
+            <button type="button" id="back-to-chapters" data-id="${escapeHTML(chapter.novel_id)}">
+                ← පරිච්ඡේද වෙත ආපසු
+            </button>
+            <h2>පරිච්ඡේද ${chapter.chapter_number}</h2>
+            <h3>${escapeHTML(chapter.title)}</h3>
+            <div class="chapter-story">${escapeHTML(chapter.content).replace(/\n/g, "<br>")}</div>
+        </article>
+    `;
+}
+
+
+novelGrid.addEventListener("click", async (event) => {
+    const readNovelButton = event.target.closest(".read-novel-button");
+    const readChapterButton = event.target.closest(".read-chapter-button");
+    const backToNovelsButton = event.target.closest("#back-to-novels");
+    const backToChaptersButton = event.target.closest("#back-to-chapters");
+
+    if (readNovelButton) {
+        await loadNovelChapters(readNovelButton.dataset.id);
+    } else if (readChapterButton) {
+        await loadChapterContent(readChapterButton.dataset.id);
+    } else if (backToNovelsButton) {
+        await loadPublishedNovels();
+    } else if (backToChaptersButton) {
+        await loadNovelChapters(backToChaptersButton.dataset.id);
+    }
+});
+
 async function updateUserInterface(session) {
     if (!session || !session.user) {
         siteContent.hidden = true;
@@ -173,6 +317,7 @@ async function updateUserInterface(session) {
 
     signedInMessage.textContent = `ආයුබෝවන් ${displayName}!`;
     siteContent.hidden = false;
+    await loadPublishedNovels();
 
     adminDashboard.hidden = true;
     adminMessage.textContent = "";
@@ -415,6 +560,11 @@ document.addEventListener("click", async (event) => {
                 <input id="edit-novel-author" value="${safe(novel.author)}">
                 <label>විස්තරය</label>
                 <textarea id="edit-novel-description">${safe(novel.description)}</textarea>
+                <label>ප්‍රකාශන තත්ත්වය</label>
+                <select id="edit-novel-status">
+                    <option value="draft" ${novel.status === "draft" ? "selected" : ""}>Draft - තවම ප්‍රකාශයට පත් කර නැත</option>
+                    <option value="published" ${novel.status === "published" ? "selected" : ""}>Published - පාඨකයන්ට පෙන්වන්න</option>
+                </select>
                 <label>අලුත් Cover Image එකක් තෝරන්න (අවශ්‍ය නම්)</label>
                 <input type="file" id="edit-novel-cover" accept="image/*">
                 <button type="button" id="update-novel-button" data-id="${safe(id)}">වෙනස්කම් සුරකින්න</button>
@@ -445,7 +595,8 @@ document.addEventListener("click", async (event) => {
     }
 
     button.disabled = true;
-    let updateData = { title, author, description };
+    const status = document.getElementById("edit-novel-status").value;
+    let updateData = { title, author, description, status };
 
     if (file) {
         if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
@@ -597,7 +748,7 @@ adminWorkspace.addEventListener("click", async event => {
 
         const { data: chapter, error } = await db
             .from("chapters")
-            .select("id, chapter_number, title, content")
+            .select("id, chapter_number, title, content, status")
             .eq("id", chapterId)
             .single();
 
@@ -615,6 +766,11 @@ adminWorkspace.addEventListener("click", async event => {
                 <input type="text" id="edit-chapter-title" value="${escapeHTML(chapter.title)}">
                 <label>පරිච්ඡේදයේ අන්තර්ගතය</label>
                 <textarea id="edit-chapter-content" rows="12">${escapeHTML(chapter.content)}</textarea>
+                <label>ප්‍රකාශන තත්ත්වය</label>
+                <select id="edit-chapter-status">
+                    <option value="draft" ${chapter.status === "draft" ? "selected" : ""}>Draft - තවම ප්‍රකාශයට පත් කර නැත</option>
+                    <option value="published" ${chapter.status === "published" ? "selected" : ""}>Published - පාඨකයන්ට පෙන්වන්න</option>
+                </select>
                 <button type="button" id="update-chapter-button" data-id="${chapter.id}">වෙනස්කම් සුරකින්න</button>
             </div>
         `;
@@ -627,6 +783,7 @@ adminWorkspace.addEventListener("click", async event => {
         const number = Number(document.getElementById("edit-chapter-number").value);
         const title = document.getElementById("edit-chapter-title").value.trim();
         const content = document.getElementById("edit-chapter-content").value.trim();
+        const status = document.getElementById("edit-chapter-status").value;
 
         if (!Number.isInteger(number) || number < 1 || !title || !content) {
             adminMessage.textContent = "සියලු තොරතුරු නිවැරදිව ඇතුළත් කරන්න.";
@@ -641,7 +798,8 @@ adminWorkspace.addEventListener("click", async event => {
             .update({
                 chapter_number: number,
                 title,
-                content
+                content,
+                status
             })
             .eq("id", chapterId);
 

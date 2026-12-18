@@ -589,3 +589,122 @@ footer {
         min-height: 250px;
     }
 }
+
+/* READER SECTION */
+.novel-card {
+    background: linear-gradient(145deg, #211a10, #15120d);
+    border: 1px solid #806529;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s;
+}
+
+.novel-card:hover {
+    transform: translateY(-5px);
+    border-color: #d4af37;
+}
+
+.novel-card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.novel-card h3,
+.reader-content h2 {
+    color: #f5d77a;
+}
+
+.novel-card p {
+    color: #c5b58e;
+    line-height: 1.7;
+}
+
+.novel-card button,
+.reader-content button,
+.reader-chapter-item button,
+#back-to-novels {
+    background: #d4af37;
+    color: #17120a;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 22px;
+    margin-top: 12px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.reader-chapter-list,
+.reader-content {
+    grid-column: 1 / -1;
+    background: linear-gradient(145deg, #211a10, #15120d);
+    border: 1px solid #806529;
+    border-radius: 12px;
+    padding: 30px;
+}
+
+.reader-chapter-list h2 {
+    color: #f5d77a;
+    text-align: center;
+    margin: 25px 0;
+}
+
+.reader-chapter-item {
+    padding: 18px;
+    margin: 15px 0;
+    border: 1px solid #806529;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.reader-chapter-item h3 {
+    color: #e8d5a5;
+}
+
+.reader-content {
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.reader-content h2,
+.reader-content h3 {
+    text-align: center;
+    margin: 25px 0;
+    color: #f5d77a;
+}
+
+.chapter-story {
+    color: #e8dcc3;
+    font-size: 17px;
+    line-height: 2.2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-top: 35px;
+}
+
+@media (max-width: 600px) {
+    .reader-chapter-list,
+    .reader-content {
+        padding: 18px 14px;
+    }
+
+    .reader-chapter-item {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .novel-card img {
+        height: 240px;
+    }
+
+    .chapter-story {
+        font-size: 16px;
+        line-height: 2;
+    }
+}
