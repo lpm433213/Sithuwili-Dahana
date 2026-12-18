@@ -219,7 +219,6 @@ async function initializeAuth() {
 initializeAuth();
 
 console.log("Sithuwuli Dahana - Authentication Ready!");
-cat >> script.js <<'EOF'
 
 addNovelButton.addEventListener("click", () => {
     adminWorkspace.innerHTML = `
@@ -242,8 +241,6 @@ addNovelButton.addEventListener("click", () => {
         </div>
     `;
 });
-EOF
-cat >> script.js <<'EOF'
 
 document.addEventListener("click", async (event) => {
     if (event.target.id !== "save-novel-button") return;
@@ -283,4 +280,3 @@ document.addEventListener("click", async (event) => {
     adminMessage.textContent = "නවකතාව සාර්ථකව සුරැකුණා!";
     adminWorkspace.innerHTML = "";
 });
-EOF
