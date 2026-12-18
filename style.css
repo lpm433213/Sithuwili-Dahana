@@ -504,3 +504,35 @@ cat >> style.css <<'EOF'
     cursor: pointer;
 }
 EOF
+
+.novel-admin-item {
+    padding: 20px;
+    margin: 20px 0;
+    border: 1px solid #806529;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.novel-admin-item img {
+    width: 140px;
+    max-height: 190px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.novel-admin-item button {
+    display: inline-block;
+    margin: 10px 5px;
+    padding: 10px 22px;
+    background: #d4af37;
+    color: #17120a;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.novel-admin-item .delete-novel-button {
+    background: #8b2929;
+    color: #ffffff;
+}
