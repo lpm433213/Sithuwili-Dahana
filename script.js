@@ -234,8 +234,8 @@ addNovelButton.addEventListener("click", () => {
             <label>විස්තරය</label>
             <textarea id="novel-description" placeholder="නවකතාව පිළිබඳ විස්තරය"></textarea>
 
-            <label>Cover Image URL</label>
-            <input type="url" id="novel-cover" placeholder="පින්තූරයේ URL එක">
+            <label>නවකතාවේ Cover Image එක</label>
+            <input type="file" id="novel-cover-file" accept="image/*">
 
             <button type="button" id="save-novel-button">නවකතාව සුරකින්න</button>
         </div>
@@ -248,16 +248,52 @@ document.addEventListener("click", async (event) => {
     const title = document.getElementById("novel-title").value.trim();
     const author = document.getElementById("novel-author").value.trim();
     const description = document.getElementById("novel-description").value.trim();
-    const cover = document.getElementById("novel-cover").value.trim();
+    const coverFile = document.getElementById("novel-cover-file").files[0];
 
-    if (!title || !author) {
-        adminMessage.textContent = "නවකතාවේ නම සහ කර්තෘගේ නම ඇතුළත් කරන්න.";
+    if (!title || !author || !coverFile) {
+        adminMessage.textContent = "නවකතාවේ නම, කර්තෘ සහ Cover Image එක ඇතුළත් කරන්න.";
+        return;
+    }
+
+    if (!coverFile.type.startsWith("image/")) {
+        adminMessage.textContent = "කරුණාකර Image ගොනුවක් තෝරන්න.";
+        return;
+    }
+
+    if (coverFile.size > 5 * 1024 * 1024) {
+        adminMessage.textContent = "Image එකේ ප්‍රමාණය 5MB ට වඩා අඩු විය යුතුයි.";
         return;
     }
 
     const saveButton = event.target;
     saveButton.disabled = true;
-    saveButton.textContent = "සුරකිමින් පවතී...";
+    saveButton.textContent = "Image Upload කරමින්...";
+
+    const safeName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const filePath = `${crypto.randomUUID()}-${safeName}`;
+
+    const { data: uploadedFile, error: uploadError } = await db
+        .storage
+        .from("novel-covers")
+        .upload(filePath, coverFile, {
+            contentType: coverFile.type,
+            upsert: false
+        });
+
+    if (uploadError) {
+        console.error("Cover upload error:", uploadError);
+        adminMessage.textContent = "Image Upload කිරීමට නොහැකි වුණා: " + uploadError.message;
+        saveButton.disabled = false;
+        saveButton.textContent = "නවකතාව සුරකින්න";
+        return;
+    }
+
+    const { data: publicUrlData } = db
+        .storage
+        .from("novel-covers")
+        .getPublicUrl(uploadedFile.path);
+
+    saveButton.textContent = "නවකතාව සුරකිමින්...";
 
     const { error } = await db
         .from("novels")
@@ -265,7 +301,7 @@ document.addEventListener("click", async (event) => {
             title: title,
             auther: author,
             descripsion: description,
-            cover_url: cover,
+            cover_url: publicUrlData.publicUrl,
             status: "draft"
         });
 
@@ -277,6 +313,6 @@ document.addEventListener("click", async (event) => {
         return;
     }
 
-    adminMessage.textContent = "නවකතාව සාර්ථකව සුරැකුණා!";
+    adminMessage.textContent = "නවකතාව සහ Cover Image එක සාර්ථකව සුරැකුණා!";
     adminWorkspace.innerHTML = "";
 });
