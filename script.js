@@ -426,6 +426,14 @@ novelGrid.addEventListener("click", async (event) => {
     }
 });
 
+document.getElementById("show-bookmarks").addEventListener("click", () => {
+    loadSavedChapters("bookmarks");
+});
+
+document.getElementById("show-history").addEventListener("click", () => {
+    loadSavedChapters("history");
+});
+
 async function updateUserInterface(session) {
     if (!session || !session.user) {
         siteContent.hidden = true;
