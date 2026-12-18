@@ -449,7 +449,6 @@ footer {
         width: 100%;
     }
 }
-cat >> style.css <<'EOF'
 
 /* ADMIN NOVEL FORM */
 .admin-form {
@@ -503,7 +502,6 @@ cat >> style.css <<'EOF'
     font-family: inherit;
     cursor: pointer;
 }
-EOF
 
 .novel-admin-item {
     padding: 20px;
@@ -535,4 +533,59 @@ EOF
 .novel-admin-item .delete-novel-button {
     background: #8b2929;
     color: #ffffff;
+}
+
+/* CHAPTER MANAGEMENT */
+.admin-form select {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin: 12px 0;
+    background: #0e0c09;
+    color: #f5d77a;
+    border: 1px solid #806529;
+    border-radius: 5px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+#chapter-management-list {
+    margin-top: 25px;
+}
+
+#chapter-management-list > p {
+    color: #d4c49f;
+    text-align: center;
+    padding: 20px;
+}
+
+#chapter-management-list .novel-admin-item {
+    background: #211a10;
+    text-align: left;
+}
+
+#chapter-management-list .novel-admin-item h4 {
+    color: #f5d77a;
+    margin-bottom: 10px;
+}
+
+#chapter-management-list .novel-admin-item p {
+    color: #c5b58e;
+}
+
+#chapter-management-list textarea {
+    min-height: 300px;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+@media (max-width: 600px) {
+    .admin-form {
+        padding: 20px 15px;
+        margin: 20px 10px;
+    }
+
+    #chapter-management-list textarea {
+        min-height: 250px;
+    }
 }
